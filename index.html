@@ -1,0 +1,132 @@
+<!--
+  Copyright 2023 Google LLC
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<!-- This code is for PoC environment only.
+     This demo code is not built for production workload. -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemini Live Voice</title>
+  <meta name="description" content="Real-time voice AI powered by Gemini Live API on Google Cloud">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div class="bg-mesh"></div>
+
+  <main class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-brand">
+        <div class="logo-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" x2="12" y1="19" y2="22"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="header-title">Gemini Live Voice</h1>
+          <p class="header-sub"><code id="headerProject">—</code> · <code>gemini-3.1-flash-live-preview</code> · No API keys</p>
+        </div>
+      </div>
+      <div class="connection-badge" id="connectionBadge">
+        <span class="badge-dot"></span>
+        <span class="badge-text" id="connectionStatus">Disconnected</span>
+      </div>
+    </header>
+
+    <!-- Config Panel -->
+    <section class="config-panel glass-card" id="configPanel">
+      <div class="config-row">
+        <div class="config-field">
+          <label class="field-label">Model</label>
+          <div class="info-value"><code>gemini-3.1-flash-live-preview</code></div>
+        </div>
+        <div class="config-field config-field--small">
+          <label class="field-label">Project</label>
+          <div class="info-value" id="projectId">—</div>
+        </div>
+        <div class="config-field config-field--small">
+          <label class="field-label">Region</label>
+          <div class="info-value" id="regionId">us-central1</div>
+        </div>
+      </div>
+      <div class="config-actions">
+        <button class="connect-btn" id="connectBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+          </svg>
+          Connect
+        </button>
+      </div>
+    </section>
+
+    <!-- Mic Control -->
+    <section class="mic-section">
+      <button class="mic-btn" id="micBtn" disabled>
+        <span class="mic-ring mic-ring--1"></span>
+        <span class="mic-ring mic-ring--2"></span>
+        <span class="mic-ring mic-ring--3"></span>
+        <span class="mic-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" x2="12" y1="19" y2="22"/>
+          </svg>
+        </span>
+      </button>
+      <p class="mic-label" id="micLabel">Click Connect to start speaking</p>
+    </section>
+
+    <!-- Transcripts -->
+    <section class="transcripts glass-card">
+      <div class="transcript-col">
+        <div class="transcript-header">
+          <span class="transcript-dot transcript-dot--input"></span>
+          <span>You</span>
+        </div>
+        <div class="transcript-body" id="inputTranscript">
+          <p class="transcript-placeholder">Speak to see your words here…</p>
+        </div>
+      </div>
+      <div class="transcript-divider"></div>
+      <div class="transcript-col">
+        <div class="transcript-header">
+          <span class="transcript-dot transcript-dot--output"></span>
+          <span>Gemini</span>
+        </div>
+        <div class="transcript-body" id="outputTranscript">
+          <p class="transcript-placeholder">Gemini's response will appear here…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Powered by <code>gemini-3.1-flash-live-preview</code> · <code id="footerProject">—</code> · <a href="https://ai.google.dev/gemini-api/docs/live-api" target="_blank" rel="noopener">Docs</a></p>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

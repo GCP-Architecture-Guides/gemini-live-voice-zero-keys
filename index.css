@@ -1,0 +1,386 @@
+/*
+ * Copyright 2023 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * This code is for PoC environment only.
+ * This demo code is not built for production workload.
+ */
+
+/* ================================================================
+   Gemini Live Voice — Dark Glassmorphism Design System
+   ================================================================ */
+
+/* --- Reset & Base --- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-deep:    #070810;
+  --bg-surface: #0d0f1a;
+  --glass-bg:   rgba(255, 255, 255, 0.035);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-hover: rgba(255, 255, 255, 0.06);
+
+  --accent:     #00b4d8;
+  --accent-glow: rgba(0, 180, 216, 0.25);
+  --recording:  #ff6b6b;
+  --recording-glow: rgba(255, 107, 107, 0.3);
+  --success:    #4ecdc4;
+  --warning:    #ffd166;
+
+  --text:       #f0f0f5;
+  --text-muted: #6b7280;
+  --text-dim:   #3d4050;
+
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius:     14px;
+  --radius-sm:  8px;
+  --radius-xs:  6px;
+  --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html { font-size: 16px; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg-deep);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- Animated background mesh --- */
+.bg-mesh {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 600px 400px at 20% 30%, rgba(0, 180, 216, 0.07), transparent),
+    radial-gradient(ellipse 500px 500px at 80% 70%, rgba(99, 102, 241, 0.06), transparent),
+    radial-gradient(ellipse 400px 300px at 50% 90%, rgba(244, 114, 182, 0.04), transparent);
+  animation: meshDrift 20s ease-in-out infinite alternate;
+}
+@keyframes meshDrift {
+  0%   { background-position: 0% 0%, 100% 100%, 50% 50%; }
+  100% { background-position: 10% 10%, 90% 80%, 40% 60%; }
+}
+
+/* --- App container --- */
+.app {
+  position: relative; z-index: 1;
+  max-width: 760px; margin: 0 auto;
+  padding: 24px 20px 32px;
+  display: flex; flex-direction: column; gap: 20px;
+  min-height: 100vh;
+}
+
+/* --- Glass card --- */
+.glass-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* --- Header --- */
+.header {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 12px;
+}
+.header-brand {
+  display: flex; align-items: center; gap: 12px;
+}
+.logo-icon {
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--accent), #6366f1);
+  border-radius: 12px; color: #fff;
+  box-shadow: 0 4px 20px var(--accent-glow);
+}
+.header-title {
+  font-size: 1.35rem; font-weight: 700;
+  background: linear-gradient(135deg, #fff 30%, var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.header-sub {
+  font-size: 0.72rem; color: var(--text-muted); font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+/* --- Connection badge --- */
+.connection-badge {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 14px;
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: 20px; font-size: 0.72rem; color: var(--text-muted);
+}
+.badge-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--text-dim);
+  transition: background var(--transition), box-shadow var(--transition);
+}
+.connection-badge.connected .badge-dot {
+  background: var(--success);
+  box-shadow: 0 0 8px rgba(78, 205, 196, 0.5);
+}
+.connection-badge.connected .badge-text { color: var(--success); }
+.connection-badge.connecting .badge-dot {
+  background: var(--warning);
+  animation: pulse 1s infinite;
+}
+
+/* --- Config panel --- */
+.config-panel { padding: 18px 20px; }
+.config-row {
+  display: flex; gap: 14px; flex-wrap: wrap;
+}
+.config-field {
+  flex: 1; min-width: 160px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.config-field--toggle {
+  flex: 0 0 auto; min-width: auto;
+  align-items: center; justify-content: center;
+}
+.config-field--small {
+  flex: 0 1 auto; min-width: 120px;
+}
+.field-label {
+  font-size: 0.68rem; font-weight: 500; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.input-wrapper {
+  position: relative; display: flex; align-items: center;
+}
+.field-input, .field-select {
+  width: 100%; height: 38px; padding: 0 12px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xs);
+  color: var(--text); font-family: var(--font); font-size: 0.82rem;
+  outline: none; transition: border var(--transition), box-shadow var(--transition);
+}
+.field-input:focus, .field-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.field-input::placeholder { color: var(--text-dim); }
+.field-select { cursor: pointer; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+  padding-right: 30px;
+}
+.field-select option { background: #1a1c2e; color: var(--text); }
+
+.toggle-vis-btn {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--text-muted);
+  cursor: pointer; padding: 4px; display: grid; place-items: center;
+  transition: color var(--transition);
+}
+.toggle-vis-btn:hover { color: var(--text); }
+
+/* --- Toggle switch --- */
+.toggle-switch { position: relative; display: inline-block; width: 42px; height: 24px; cursor: pointer; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-track {
+  position: absolute; inset: 0;
+  background: rgba(255,255,255,0.1); border-radius: 12px;
+  transition: background var(--transition);
+}
+.toggle-track::after {
+  content: ''; position: absolute;
+  width: 18px; height: 18px; border-radius: 50%;
+  left: 3px; top: 3px;
+  background: var(--text-muted);
+  transition: transform var(--transition), background var(--transition);
+}
+.toggle-switch input:checked + .toggle-track { background: var(--accent); }
+.toggle-switch input:checked + .toggle-track::after {
+  transform: translateX(18px); background: #fff;
+}
+
+/* --- Info value (project, region) --- */
+.info-value {
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 0.78rem; color: var(--accent);
+  padding: 8px 12px;
+  background: rgba(0, 180, 216, 0.06);
+  border: 1px solid rgba(0, 180, 216, 0.15);
+  border-radius: var(--radius-xs);
+  letter-spacing: 0.01em;
+}
+
+/* --- Connect button --- */
+.config-actions {
+  margin-top: 14px; display: flex; justify-content: center;
+}
+.connect-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 28px;
+  background: linear-gradient(135deg, var(--accent), #6366f1);
+  border: none; border-radius: var(--radius-sm);
+  color: #fff; font-family: var(--font); font-size: 0.85rem; font-weight: 600;
+  cursor: pointer; letter-spacing: 0.02em;
+  transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+}
+.connect-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px var(--accent-glow);
+}
+.connect-btn:active { transform: translateY(0); }
+.connect-btn.connected {
+  background: linear-gradient(135deg, var(--recording), #e74c3c);
+}
+.connect-btn.connected:hover {
+  box-shadow: 0 4px 20px var(--recording-glow);
+}
+
+/* --- Header code tag --- */
+.header-sub code {
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  background: rgba(255,255,255,0.06); padding: 1px 5px;
+  border-radius: 3px; font-size: 0.68rem; color: var(--accent);
+}
+
+/* --- Mic section --- */
+.mic-section {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 14px; padding: 24px 0;
+}
+.mic-btn {
+  position: relative; width: 88px; height: 88px;
+  border-radius: 50%; border: none; cursor: pointer;
+  background: linear-gradient(135deg, rgba(0,180,216,0.15), rgba(99,102,241,0.15));
+  color: var(--accent); display: grid; place-items: center;
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+}
+.mic-btn:not(:disabled):hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 40px var(--accent-glow);
+}
+.mic-btn:disabled {
+  opacity: 0.35; cursor: not-allowed;
+}
+.mic-icon { position: relative; z-index: 2; display: grid; place-items: center; }
+
+/* Animated rings */
+.mic-ring {
+  position: absolute; inset: -8px; border-radius: 50%;
+  border: 2px solid transparent; opacity: 0;
+  transition: opacity 0.4s, border-color 0.4s;
+}
+.mic-btn.recording { background: linear-gradient(135deg, rgba(255,107,107,0.2), rgba(255,107,107,0.1)); color: var(--recording); }
+.mic-btn.recording .mic-ring {
+  border-color: var(--recording); opacity: 1;
+  animation: ringPulse 2s ease-out infinite;
+}
+.mic-ring--2 { inset: -18px; animation-delay: 0.4s !important; }
+.mic-ring--3 { inset: -28px; animation-delay: 0.8s !important; }
+
+@keyframes ringPulse {
+  0%   { transform: scale(0.85); opacity: 0.6; }
+  100% { transform: scale(1.15); opacity: 0; }
+}
+
+.mic-label {
+  font-size: 0.78rem; color: var(--text-muted); font-weight: 400;
+  transition: color var(--transition);
+}
+.mic-label.active { color: var(--recording); font-weight: 500; }
+
+/* --- Transcripts --- */
+.transcripts {
+  display: flex; min-height: 200px; overflow: hidden;
+}
+.transcript-col { flex: 1; display: flex; flex-direction: column; }
+.transcript-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 18px;
+  font-size: 0.72rem; font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--glass-border);
+}
+.transcript-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+.transcript-dot--input  { background: var(--accent); }
+.transcript-dot--output { background: var(--success); }
+
+.transcript-body {
+  flex: 1; padding: 16px 18px;
+  overflow-y: auto; max-height: 280px;
+  display: flex; flex-direction: column; gap: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--glass-border) transparent;
+}
+.transcript-body::-webkit-scrollbar { width: 4px; }
+.transcript-body::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 4px; }
+
+.transcript-placeholder {
+  color: var(--text-dim); font-size: 0.82rem; font-style: italic;
+}
+
+.transcript-line {
+  font-size: 0.88rem; line-height: 1.55; color: var(--text);
+  animation: fadeSlideIn 0.3s ease-out both;
+  padding: 4px 0;
+}
+.transcript-line.lang-tag {
+  font-size: 0.68rem; color: var(--text-muted); font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  margin-top: 4px;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.transcript-divider {
+  width: 1px; background: var(--glass-border);
+  flex-shrink: 0;
+}
+
+/* --- Footer --- */
+.footer {
+  text-align: center; padding-top: 8px;
+  font-size: 0.7rem; color: var(--text-dim);
+}
+.footer code {
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  background: rgba(255,255,255,0.05); padding: 2px 6px;
+  border-radius: 4px; font-size: 0.65rem; color: var(--text-muted);
+}
+.footer a {
+  color: var(--accent); text-decoration: none;
+  transition: color var(--transition);
+}
+.footer a:hover { color: #fff; }
+
+/* --- Pulse animation --- */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* --- Responsive --- */
+@media (max-width: 600px) {
+  .app { padding: 16px 12px 24px; }
+  .header { flex-direction: column; align-items: flex-start; }
+  .config-row { flex-direction: column; }
+  .transcripts { flex-direction: column; }
+  .transcript-divider { width: 100%; height: 1px; }
+  .mic-btn { width: 76px; height: 76px; }
+}
